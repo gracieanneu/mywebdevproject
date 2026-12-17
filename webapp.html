@@ -12,7 +12,7 @@
     .instructions { margin: 0 0 14px; }
     .hud { display: flex; justify-content: space-between; align-items: center; margin: 0 auto 10px; max-width: 700px; font-size: 1.15rem; font-weight: 700; }
     #status { min-height: 1.5em; margin: 10px; font-weight: 700; }
-    canvas { display: block; width: 100%; height: auto; border: 4px solid #6c482e; border-radius: 18px; background: #dff3ff; box-shadow: 0 12px 30px #4b321a22; }
+    canvas { display: block; width: 100%; height: auto; touch-action: none; border: 4px solid #6c482e; border-radius: 18px; background: #dff3ff; box-shadow: 0 12px 30px #4b321a22; }
     button { border: 0; border-radius: 10px; padding: 11px 20px; background: #6c482e; color: white; font-size: 1rem; font-weight: 700; cursor: pointer; }
     button:hover { background: #50341f; }
     button:focus-visible { outline: 3px solid #d59848; outline-offset: 3px; }
@@ -107,6 +107,21 @@
       keys.add(event.key);
     });
     window.addEventListener('keyup', event => keys.delete(event.key));
+    function dragDog(event) {
+      if (!playing || !dragging) return;
+      const bounds = canvas.getBoundingClientRect();
+      dog.x = Math.max(42, Math.min(canvas.width - 42, (event.clientX - bounds.left) * canvas.width / bounds.width));
+    }
+    let dragging = false;
+    canvas.addEventListener('pointerdown', event => {
+      if (!playing) return;
+      dragging = true;
+      canvas.setPointerCapture(event.pointerId);
+      dragDog(event);
+    });
+    canvas.addEventListener('pointermove', dragDog);
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+    canvas.addEventListener('pointercancel', () => { dragging = false; });
     document.getElementById('restart').addEventListener('click', reset);
     prepare();
   </script>
