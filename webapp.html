@@ -22,7 +22,7 @@
 <body>
   <main class="game">
     <h1>Lincoln's Treat Catch</h1>
-    <p class="instructions">Move Lincoln with ← → or A and D. Catch the falling chicken, steaks, and bones!</p>
+    <p class="instructions">Drag Lincoln with your finger or use ← → / A and D. Catch the falling chicken, steaks, and bones!</p>
     <div class="hud"><span>Score: <span id="score">0</span> / 15</span><span>🐕 Treat catcher</span></div>
     <p id="status" aria-live="polite">Ready? Catch 15 treats to win!</p>
     <canvas id="arena" width="700" height="420" aria-label="Game area: move the dog left and right to catch falling treats"></canvas>
@@ -107,21 +107,36 @@
       keys.add(event.key);
     });
     window.addEventListener('keyup', event => keys.delete(event.key));
-    function dragDog(event) {
-      if (!playing || !dragging) return;
+    function moveDogTo(clientX) {
+      if (!playing) return;
       const bounds = canvas.getBoundingClientRect();
-      dog.x = Math.max(42, Math.min(canvas.width - 42, (event.clientX - bounds.left) * canvas.width / bounds.width));
+      const border = 4;
+      const usableWidth = bounds.width - border * 2;
+      dog.x = Math.max(42, Math.min(canvas.width - 42, (clientX - bounds.left - border) * canvas.width / usableWidth));
     }
     let dragging = false;
     canvas.addEventListener('pointerdown', event => {
       if (!playing) return;
       dragging = true;
-      canvas.setPointerCapture(event.pointerId);
-      dragDog(event);
+      if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
+      moveDogTo(event.clientX);
     });
-    canvas.addEventListener('pointermove', dragDog);
+    canvas.addEventListener('pointermove', event => { if (dragging) moveDogTo(event.clientX); });
     canvas.addEventListener('pointerup', () => { dragging = false; });
     canvas.addEventListener('pointercancel', () => { dragging = false; });
+    canvas.addEventListener('touchstart', event => {
+      if (!playing) return;
+      event.preventDefault();
+      dragging = true;
+      moveDogTo(event.touches[0].clientX);
+    }, { passive: false });
+    canvas.addEventListener('touchmove', event => {
+      if (!dragging) return;
+      event.preventDefault();
+      moveDogTo(event.touches[0].clientX);
+    }, { passive: false });
+    canvas.addEventListener('touchend', () => { dragging = false; });
+    canvas.addEventListener('touchcancel', () => { dragging = false; });
     document.getElementById('restart').addEventListener('click', reset);
     prepare();
   </script>
